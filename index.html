@@ -85,6 +85,8 @@ details{margin-top:18px}details button{margin-top:8px;font-size:13px}
 .scrub{animation:scrub 1.35s ease-in-out 2}@keyframes scrub{0%,100%{transform:translate(-55px,0)}25%{transform:translate(20px,-55px)}50%{transform:translate(55px,5px)}75%{transform:translate(-15px,35px)}}
 .fx.chip{animation-name:chip;animation-duration:1.8s}@keyframes chip{75%{opacity:1}to{opacity:0;transform:translateY(-80px)}}
 #who span{margin-right:12px;color:var(--dim)}#who span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:#555a75;margin-right:5px}#who .live{color:var(--text)}#who .live::before{background:#62d98b;box-shadow:0 0 8px #62d98b}
+[hidden]{display:none!important}
+body{padding-bottom:70px}
 </style>
 </head>
 <body>
@@ -365,7 +367,7 @@ function game(){
  app.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>act(b.dataset.a));
  $('#pet').onclick=e=>{touched=Date.now();tg?.HapticFeedback?.impactOccurred('soft');[0,1,2].forEach(n=>toast(n%2?'★':'❤',e.clientX-30+n*25,e.clientY-20,n%2?'#ffd966':'#ff7eb6',n*120));render()};
  $('#age').oninput=e=>{preview=+e.target.value;render()};
- $('#inv').onclick=invite;
+ $('#inv').onclick=()=>invite();
  $('#skip').onclick=async()=>{const d=await api('skip');if(d){apply(d);render()}};
  let sure=false;
  $('#reset').onclick=async e=>{if(!sure){sure=true;e.target.textContent='Нажмите ещё раз';return}const d=await api('reset');if(d){apply(d);preview=null;choose()}};
@@ -439,12 +441,106 @@ async function act(k){
  setTimeout(()=>{busy=false;st.classList.remove('a-'+k);touched=Date.now();st.querySelector('.props')?.remove();render()},2700);
 }
 init();
-setInterval(render,1000);
+setInterval(()=>render(),1000);
 setInterval(async()=>{
  if(!S||busy||document.hidden||!$('#who'))return;
  const d=await api('state'); if(!d||busy||!$('#who'))return;
  apply(d); S?render():choose();
 },30000);
+</script>
+<style>
+.ovl{position:fixed;inset:0;z-index:98;background:#000e;overflow:auto;padding:28px 20px;display:flex;flex-direction:column;gap:10px}
+#heal{width:100%;margin-top:10px}
+#stage[class*=bg-]::after{content:"";position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;opacity:.6}
+#stage.bg-sunset::after{background:linear-gradient(#5a1d6b,#ff7a2e 75%,#3a1500)}
+#stage.bg-snow::after{background:radial-gradient(2px 2px at 20px 30px,#fff,#0000) 0 0/70px 90px,radial-gradient(3px 3px at 50px 60px,#fff,#0000) 0 0/110px 120px,linear-gradient(#173a63,#6f93b8)}
+#stage.bg-forest::after{background:linear-gradient(#06261a,#1f7a45 80%,#0a2a12)}
+</style>
+<script>
+const SHOP={cap:['Кепка',80],bow:['Бантик',60],glasses:['Очки',120],crown:['Корона',300],sunset:['Фон «Закат»',100],snow:['Фон «Снег»',150],forest:['Фон «Лес»',200]};
+const wearSvg=(w,{y,r})=>({
+ cap:`<path d="M${150-r*.75} ${y-r*.7}Q150 ${y-r*1.55} ${150+r*.75} ${y-r*.7}Z" fill="#e0424a"/><path d="M${150+r*.3} ${y-r*.72}h${r*.85}" stroke="#a8232c" stroke-width="10" stroke-linecap="round"/>`,
+ bow:`<path d="M150 ${y+r*1.02}l-26-14v28zM150 ${y+r*1.02}l26-14v28z" fill="#ff5fa2"/><circle cx="150" cy="${y+r*1.02}" r="7" fill="#d93a7f"/>`,
+ glasses:`<g fill="#0a0d18" fill-opacity=".45" stroke="#ffd966" stroke-width="4"><circle cx="123" cy="${y-3}" r="22"/><circle cx="177" cy="${y-3}" r="22"/><path d="M145 ${y-3}h10" fill="none"/></g>`,
+ crown:`<path d="M112 ${y-r*1.08}l-6-42 24 20 20-32 20 32 24-20-6 42z" fill="#ffd23f" stroke="#b8860b" stroke-width="3"/>`})[w]||'';
+const basePet=petView;
+petView=function(src,a,st){
+ const svg=basePet(src,a,{...st,sick:st.sick||S.sick});
+ if(!S.wear)return svg;
+ const acc=wearSvg(S.wear,HEAD), tail=/<\/g><\/g><\/g><\/svg>$/;
+ return tail.test(svg)?svg.replace(tail,m=>acc+m):svg.replace('</svg>',acc+'</svg>');
+};
+function box(id,html){document.getElementById(id)?.remove();const w=document.createElement('div');w.id=id;w.className='ovl';w.innerHTML=html;document.body.append(w);return w}
+async function doOp(op,arg){const d=await api(op,arg);if(d){apply(d);last='';render()}return d}
+function shop(){
+ const w=box('shop',`<h1>Магазин</h1><p class="dim">У вас ${S.coins} монет. Цены окончательные, случайных наборов нет.</p>`);
+ for(const [id,[n,p]] of Object.entries(SHOP)){
+  const has=S.items.includes(id),on=S.wear===id||S.bg===id,b=document.createElement('button');
+  b.textContent=n+(has?(on?' — надето, снять':' — надеть'):` — ${p} монет`);b.disabled=!has&&S.coins<p;
+  b.onclick=async()=>{b.disabled=true;if(await doOp(has?'wear':'buy',{id}))shop();else b.disabled=false};w.append(b);
+ }
+ const x=document.createElement('button');x.className='main';x.textContent='Закрыть';x.onclick=()=>w.remove();w.append(x);
+}
+function farewell(){
+ if(document.getElementById('bye'))return;
+ document.getElementById('shop')?.remove();
+ const w=box('bye',`<h1></h1><p class="dim">Он прожил долгую и тёплую жизнь рядом с вами и тихо уснул. Спасибо за заботу. Монеты и вещи останутся.</p><p>У него остался малыш. Как его назовёте?</p><input maxlength="16" placeholder="Имя потомка"><button class="main">Встретить малыша</button>`);
+ w.querySelector('h1').textContent='До свидания, '+S.name;
+ w.querySelector('button').onclick=async()=>{const name=w.querySelector('input').value.trim();if(name&&await doOp('heir',{name})){w.remove();game()}};
+}
+const baseRender=render;
+render=function(){
+ baseRender();
+ const st=document.getElementById('stage');if(!S||!document.getElementById('coins'))return;
+ if(S.dead){farewell();return}
+ document.getElementById('bye')?.remove();
+ for(const c of ['bg-sunset','bg-snow','bg-forest'])st.classList.toggle(c,c==='bg-'+S.bg);
+ if(S.gen>1)document.getElementById('info').textContent+=`, поколение ${S.gen}`;
+ let h=document.getElementById('heal');
+ if(S.sick&&!h){h=document.createElement('button');h.id='heal';h.className='main';h.textContent='Вылечить — 60 монет';h.onclick=()=>doOp('heal');document.querySelector('.bars').after(h)}
+ else if(!S.sick&&h)h.remove();
+ if(!document.getElementById('shopbtn')){
+  const b=document.createElement('button');b.id='shopbtn';b.textContent='Магазин';b.style.cssText='width:100%;margin-top:10px';b.onclick=shop;document.querySelector('.acts').after(b);
+  const o=document.createElement('button');o.textContent='Постареть на 5 дней';o.onclick=()=>doOp('old');document.querySelector('details').append(o);
+ }
+};
+</script>
+<script>
+// вход в команду по коду: работает, даже если ссылка не передала приглашение
+function codeBox(){
+ const own=S?` Ваш питомец «${S.name}» будет удалён, а вы перейдёте к питомцу друга.`:'';
+ const w=box('codebox',`<h1>Код друга</h1><p class="dim">Вставьте код, который прислал друг.</p><input placeholder="Например: a1b2c3d4e5" maxlength="80"><p class="dim"></p><button class="main">Вступить</button><button>Закрыть</button>`);
+ const input=w.querySelector('input'),info=w.querySelectorAll('p')[1],[ok,close]=w.querySelectorAll('button');
+ let sure=!S;
+ ok.onclick=async()=>{
+  const code=(input.value.match(/[0-9a-f]{10}/i)||[])[0]?.toLowerCase();
+  if(!code){info.textContent='Это не похоже на код. В нём 10 букв и цифр.';return}
+  if(code===T?.code){info.textContent='Это ваш собственный код. Нужен код друга.';return}
+  if(!sure){sure=true;info.textContent=own.trim()+' Нажмите ещё раз, чтобы подтвердить.';return}
+  ok.disabled=true;const d=await api('join',{code});
+  if(d){w.remove();apply(d);S?game():choose()}else{ok.disabled=false;info.textContent='Не получилось. Проверьте код: в команде может быть только двое.'}
+ };
+ close.onclick=()=>w.remove();
+}
+const baseInvite=invite;
+invite=function(){
+ baseInvite();const w=document.getElementById('invbox');if(!w||!T.code)return;
+ w.querySelector('p').textContent=`Друг открывает бота, нажимает «Play», затем «Вступить по коду» и вводит: ${T.code}`;
+ const b=document.createElement('button');b.className='main';b.textContent=`Скопировать код ${T.code}`;
+ b.onclick=async()=>{try{await navigator.clipboard.writeText(T.code);b.textContent='Код скопирован'}catch(e){b.textContent=T.code}};
+ w.querySelector('input').before(b);
+};
+// кнопка видна, пока вы в команде один (в том числе на выборе питомца)
+const joinBtn=document.createElement('button');joinBtn.textContent='Вступить по коду';
+joinBtn.style.cssText='position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:20;width:auto;padding:10px 16px;background:#2a2450';
+joinBtn.onclick=codeBox;document.body.append(joinBtn);
+setInterval(()=>{
+ joinBtn.hidden=!T||(T.members||[]).length>1||!!document.querySelector('.ovl,#invbox');
+ // в игре кнопка стоит под «Магазином», на выборе питомца — в углу
+ const shopBtn=document.getElementById('shopbtn');
+ if(shopBtn&&shopBtn.nextElementSibling!==joinBtn){shopBtn.after(joinBtn);joinBtn.style.cssText='width:100%;margin-top:10px'}
+ else if(!shopBtn&&joinBtn.parentElement!==document.body){document.body.append(joinBtn);joinBtn.style.cssText='position:fixed;right:12px;bottom:12px;z-index:20;width:auto;padding:10px 16px;background:#2a2450'}
+},500);
 </script>
 </body>
 </html>
