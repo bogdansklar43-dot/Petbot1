@@ -97,16 +97,35 @@ dog:[['Корги',.86,'#e8913c','#fff4e3','#b8641f','#5a2d12','up',1.15,66,18],
  ['Лабрадор',1,'#e9b765','#fbe4b6','#c28c3d','#5a2d12','flop',1,62,42],
  ['Хаски',.98,'#8b93a8','#fff','#454c63','#3aa7e8','up',1,60,42],
  ['Такса',.82,'#8f4a27','#d99a62','#5e2c14','#3b1a08','flop',1.25,70,12],
- ['Чихуахуа',.68,'#dcae7c','#fbead2','#a8784b','#3b1a08','up',1.55,44,34]],
+ ['Чихуахуа',.52,'#dcae7c','#fbead2','#a8784b','#3b1a08','up',1.3,40,26],
+ ['Шпиц',.62,'#f29a3f','#ffe3bd','#c96f1e','#3b1a08','up',.6,58,16],
+ ['Бигль',.82,'#c97f3c','#fff8ee','#7a3f1c','#4a220c','flop',1.15,56,30],
+ ['Мопс',.7,'#e8c99b','#f6e6c8','#4b372c','#3b1a08','flop',.55,62,18],
+ ['Пудель',.84,'#f3e3d3','#fff8f0','#d9bfa6','#3b1a08','flop',1.1,48,44],
+ ['Овчарка',1.08,'#c98a45','#e9c48c','#33261f','#4a2a10','up',1.15,64,42],
+ ['Далматинец',1,'#f2f2f4','#ffffff','#2b2b33','#4a2a10','flop',.9,50,46],
+ ['Сиба-ину',.8,'#e59a4a','#fff3df','#b56a24','#3b1a08','up',.75,56,26],
+ ['Доберман',1.1,'#3a3036','#c9854a','#1f181c','#6a3a10','up',1.3,46,50]],
 cat:[['Рыжий',.86,'#f4bd74','#fff1da','#d88f45','#2e86d9','up',1,50,32],
  ['Британская',.9,'#8d93b0','#b9bed4','#666c8a','#e59a1f','up',.65,64,24],
  ['Сиамская',.84,'#efdfc3','#fff6e6','#6a4535','#2f9fe8','up',1.2,42,44],
  ['Мейн-кун',1.05,'#9a6b4a','#e8d3ba','#5d3c29','#6b9b2f','tuft',1.15,66,34],
- ['Сфинкс',.78,'#e7b6a6','#f3d2c6','#c28678','#4c9c6b','up',1.6,42,40]],
+ ['Сфинкс',.78,'#e7b6a6','#f3d2c6','#c28678','#4c9c6b','up',1.6,42,40],
+ ['Персидская',.86,'#f1ece4','#ffffff','#cfc4b6','#e59a1f','up',.5,68,18],
+ ['Бенгальская',.92,'#e0a257','#f7ddb0','#6b3f1d','#5c9a2e','up',.95,48,42],
+ ['Вислоухая',.82,'#b9a58f','#e9ded0','#8d7862','#d98a1c','flop',.5,58,24],
+ ['Русская голубая',.86,'#7f8ea6','#a9b6cb','#57647c','#3fae63','up',1.15,44,42],
+ ['Чёрная',.86,'#34303d','#55505f','#201d28','#e6c21f','up',1,48,34],
+ ['Белая',.84,'#f7f6fa','#ffffff','#d5d3df','#2f9fe8','up',1,50,32]],
 bird:[['Волнистый',.68,'#7ed357','#ffe566','#2f7d57','#222','',0,48,22],
  ['Корелла',.82,'#aab0bd','#ffe27a','#6d7383','#222','crest',1,48,22],
  ['Канарейка',.6,'#ffd83d','#fff0a0','#e0a316','#222','',0,46,20],
- ['Ара',1.05,'#e83f3f','#ffd23f','#2468d8','#222','',0,58,26]]};
+ ['Ара',1.05,'#e83f3f','#ffd23f','#2468d8','#222222','',0,58,26],
+ ['Неразлучник',.64,'#4fc25a','#ffd23f','#2f8a52','#222222','',0,52,20],
+ ['Жако',.88,'#9aa0ab','#d5d9e0','#6b7180','#222222','',0,54,22],
+ ['Какаду',.98,'#f7f7f2','#ffffff','#d9dbe2','#222222','crest',1,56,24],
+ ['Амазон',.92,'#3fae4c','#d6e85a','#1f6f7a','#222222','',0,56,24],
+ ['Снегирь',.58,'#5c6478','#f0584a','#23242e','#222222','',0,52,18]]};
 const KIND={dog:'Собака',cat:'Кошка',bird:'Птица'};
 const stageName=a=>a<7?'Малыш':a<14?'Подросток':a<23?'Взрослый':'Старик';
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
@@ -114,7 +133,8 @@ const el=(c,cx,cy,rx,ry,extra='')=>`<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry
 const path=(d,c='none',extra='')=>`<path d="${d}" fill="${c}" ${extra}/>`;
 
 let HEAD={y:150,r:60}, UID=0;
-const mix=(c,t)=>'#'+[1,3,5].map(i=>{const v=parseInt(c.slice(i,i+2),16);return Math.round(t>0?v+(255-v)*t:v*(1+t)).toString(16).padStart(2,'0')}).join('');
+const full=c=>c.length===4?'#'+[...c.slice(1)].map(x=>x+x).join(''):c;
+const mix=(c,t)=>(c=full(c),'#')+[1,3,5].map(i=>{const v=parseInt(c.slice(i,i+2),16);return Math.round(t>0?v+(255-v)*t:v*(1+t)).toString(16).padStart(2,'0')}).join('');
 const P2=(d,f,x='')=>`<path d="${d}" fill="${f}" ${x}/>`, U=n=>`url(#${n})`, LIT='filter="url(#lit)"';
 const rad=(n,a,b,c)=>`<radialGradient id="${n}" cx=".66" cy=".28" r=".85"><stop stop-color="${a}"/><stop offset=".55" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></radialGradient>`;
 const lin=(n,a,b)=>`<linearGradient id="${n}" x1="1" y1="0" x2="0" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
@@ -209,8 +229,14 @@ function draw(sp,i,age,st={}){
   if(name==='Хаски')head+=path(`M150 ${hy-26}C132 ${hy-52} 96 ${hy-28} 98 ${hy+14}Q112 ${hy+58} 150 ${hy+56}Q188 ${hy+58} 202 ${hy+14}C204 ${hy-28} 168 ${hy-52} 150 ${hy-26}`,light,no);
   if(name==='Корги')head+=path(`M150 ${hy-r*.9}q12 20 8 ${r*.9}q22 12 24 34q-32 30-64 0q2-22 24-34q-4-30 8-${r*.9}`,light,no);
   if(name==='Сиамская')head+=el(dark,150,hy+15,38,32,'stroke="none" opacity=".8"');
-  if(name==='Рыжий'||name==='Мейн-кун')head+=path(`M150 ${hy-r*.88}v22M132 ${hy-r*.82}l5 17M168 ${hy-r*.82}l-5 17`,'none',`style="stroke:${D};stroke-width:6"`);
+  if(['Рыжий','Мейн-кун','Бенгальская'].includes(name))head+=path(`M150 ${hy-r*.88}v22M132 ${hy-r*.82}l5 17M168 ${hy-r*.82}l-5 17`,'none',`style="stroke:${D};stroke-width:6"`);
   if(name==='Сфинкс')head+=path(`M132 ${hy-40}q18-8 36 0M136 ${hy-30}q14-6 28 0`,'none','style="opacity:.5"');
+  const spot=(x,y,rx,ry,c)=>el(c,x,y,rx,ry,'stroke="none" opacity=".9"');
+  if(name==='Овчарка'||name==='Мопс')head+=spot(150,hy+28,name==='Мопс'?36:30,26,dark);
+  if(name==='Далматинец')head+=spot(120,hy-26,11,9,dark)+spot(188,hy-6,8,10,dark)+spot(168,hy-42,7,6,dark)+spot(108,hy+22,7,7,dark);
+  if(name==='Бенгальская')head+=spot(108,hy+16,6,4,dark)+spot(192,hy+16,6,4,dark)+spot(115,hy+30,5,4,dark)+spot(185,hy+30,5,4,dark);
+  if(name==='Бигль'||name==='Сиба-ину')head+=path(`M150 ${hy-r*.9}q9 ${r*.5} 5 ${r*.9}q24 10 22 30q-27 24-54 0q-2-20 22-30q-4-${r*.4} 5-${r*.9}`,light,no);
+  if(name==='Доберман')head+=spot(127,hy-27,8,6,light)+spot(173,hy-27,8,6,light);
   head+=blush+eye(123)+eye(177);
   if(dog)head+=path(`M110 ${hy-er-16}q12-10 26-3M190 ${hy-er-16}q-12-10-26-3`,'none','style="stroke-width:5"');
   const my=hy+26;
@@ -222,9 +248,12 @@ function draw(sp,i,age,st={}){
   if(ears==='flop')head+=[-1,1].map(d=>path(`M${150+d*hr*.7} ${hy-hr*.7}q${d*48*es} 2 ${d*40*es} ${70*es}q${-d*6} ${22*es} ${-d*24} ${6*es}q${-d*18}-30 ${-d*16*es} ${-76*es}`,dark)).join('');
  }
  const fade=(a,b)=>clamp((age-a)/2+.5)*clamp((b-age)/2+.5), ny=hy+hr*.88;
+ if(name==='Пудель'||name==='Шпиц')head=(name==='Шпиц'?Array.from({length:14},(_,j)=>el(light,150+Math.cos(j/14*6.283)*hr,hy+8+Math.sin(j/14*6.283)*hr*.85,17,17,no)).join(''):'')+head+(name==='Пудель'?[[-30,-.82],[0,-1],[30,-.82],[-14,-.95],[14,-.95]].map(([x,y])=>el(fur,150+x,hy+hr*y,19,17)).join(''):'');
  head+=`<g opacity="${fade(-9,7)}">${path(`M150 ${hy-hr*.9}q-6-30 17-26q9 11-7 13`)}</g>`;
  if(old)head+=`<g opacity="${old}" style="stroke:#ffd98a;stroke-width:3">${[-1,1].map(d=>el('none',150+d*(bird?hr*.45:27),hy-3,er+7,er+7)).join('')}${path(`M140 ${hy-6}q10-7 20 0`)}</g>`;
  let neck=`<g opacity="${fade(7,14)}">${path(`M${150-W*.55} ${ny}Q150 ${ny+14} ${150+W*.55} ${ny}L150 ${ny+36}Z`,'#4dc4b5')}</g><g opacity="${fade(14,99)}">${path(`M${150-W*.6} ${ny-2}q${W*.6} 20 ${W*1.2} 0`,'none','style="stroke:#e0424a;stroke-width:10"')}${el('#ffc94d',150,ny+20,11,12)}${el('#fff',146,ny+16,3,3,no)}</g>`;
+ if(name==='Далматинец')body+=[[124,4],[176,24],[138,34],[166,-4]].map(([x,y])=>el(dark,x,cy+y,8,7,'stroke="none"')).join('');
+ if(name==='Жако')tail=path(`M150 ${cy+20}Q212 ${cy+30} 214 ${cy+H+14}Q184 ${cy+H+6} ${150+W*.2} ${cy+H}Z`,'#d8423a');
  if(st.dirty)neck+=el('#6b4a33',122,cy+8,13,8,'opacity=".8"')+el('#6b4a33',184,cy+30,9,7,'opacity=".8"');
  if(st.sick)neck+=`<path d="M${150+hr*.45} ${hy+30}l34 18" style="stroke:#fff;stroke-width:8"/>${el('#ff4d5e',150+hr*.45+36,hy+49,8,8)}`;
  return `<svg viewBox="0 0 300 310" preserveAspectRatio="xMidYMax meet" role="img" aria-label="${name}"><defs>${grad('f',F)}${grad('l',Lt)}${grad('d',D)}</defs>${el('#000',150,300,W*k*1.8,15*k,'opacity=".5" class="blur"')}${el('#000',150,299,W*k*1.15,6*k,'opacity=".55"')}<g transform="translate(150 300) scale(${k}) translate(-150 -300)"><g class="jump"><g class="breathe" stroke="${line}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><g class="tail">${tail}</g>${body}<g class="head">${head}</g>${neck}</g></g></g></svg>`;
@@ -250,7 +279,17 @@ async function api(op,extra){
  return d;
 }
 function apply(d){T=d;const p=d.pet;S=p&&{...p,cd:Object.fromEntries(Object.entries(p.cd).map(([k,v])=>[k,Date.now()+v*1000]))}}
-function invite(){const u=`https://t.me/share/url?url=${encodeURIComponent(T.invite)}&text=${encodeURIComponent('Заведём питомца вдвоём?')}`;tg?.openTelegramLink?tg.openTelegramLink(u):open(u)}
+function invite(){
+ if(!T.invite){say('Ссылка ещё не готова, откройте игру заново');return}
+ document.getElementById('invbox')?.remove();
+ const w=document.createElement('div');w.id='invbox';w.style.cssText='position:fixed;inset:0;z-index:99;background:#000d;display:flex;flex-direction:column;justify-content:center;gap:10px;padding:24px';
+ w.innerHTML='<h1>Пригласите друга</h1><p class="dim">Отправьте ему эту ссылку.</p><input readonly><button class="main">Скопировать ссылку</button><button>Выбрать чат в Telegram</button><button>Закрыть</button>';
+ const f=w.querySelector('input'),[copy,share,close]=w.querySelectorAll('button');f.value=T.invite;
+ copy.onclick=async()=>{try{await navigator.clipboard.writeText(T.invite);copy.textContent='Скопировано'}catch(e){f.select();copy.textContent=document.execCommand('copy')?'Скопировано':'Выделите ссылку и скопируйте'}};
+ share.onclick=()=>{const u=`https://t.me/share/url?url=${encodeURIComponent(T.invite)}&text=${encodeURIComponent('Заведём питомца вдвоём?')}`;tg?.openTelegramLink?tg.openTelegramLink(u):open(u)};
+ close.onclick=()=>w.remove();
+ document.body.append(w);
+}
 function invited(code){
  app.innerHTML=`<h1>Вас зовут в команду</h1><p class="dim">Питомец и монеты будут общими.${S?' Своего нынешнего питомца вы покинете.':''}</p><button class="main" id="yes">Согласиться</button><button id="no" style="width:100%;margin-top:10px">Отказаться</button>`;
  $('#yes').onclick=async()=>{const d=await api('join',{code});if(d){apply(d);S?game():choose()}else $('#no').click()};
