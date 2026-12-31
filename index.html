@@ -134,7 +134,7 @@ const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 const el=(c,cx,cy,rx,ry,extra='')=>`<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${c}" ${extra}/>`;
 const path=(d,c='none',extra='')=>`<path d="${d}" fill="${c}" ${extra}/>`;
 
-let HEAD={y:150,r:60}, UID=0;
+let RAW={y:150,r:60,ey:147,ex:27}, HEAD={y:150,r:60}, UID=0;
 const full=c=>c.length===4?'#'+[...c.slice(1)].map(x=>x+x).join(''):c;
 const mix=(c,t)=>(c=full(c),'#')+[1,3,5].map(i=>{const v=parseInt(c.slice(i,i+2),16);return Math.round(t>0?v+(255-v)*t:v*(1+t)).toString(16).padStart(2,'0')}).join('');
 const P2=(d,f,x='')=>`<path d="${d}" fill="${f}" ${x}/>`, U=n=>`url(#${n})`, LIT='filter="url(#lit)"';
@@ -161,7 +161,7 @@ ${rad('red','#ff9a8a','#ee4458','#8e1c48')}${rad('yel','#fff3a0','#ffc93c','#c07
 </defs></svg>`);
 function corgi(age,st){
  const g=clamp(age/16), old=clamp((age-19)/8), k=.9*(.64+.36*g)*(1-.04*old), hs=1.14-.14*g;
- HEAD={y:300+(115-300)*k,r:66*k};
+ HEAD={y:300+(115-300)*k,r:66*k};RAW={y:172-57*hs,r:66*hs,ey:172-60*hs,ex:29*hs};
  const flip=f=>f+`<g transform="matrix(-1 0 0 1 300 0)">${f}</g>`;
  const haunch=P2('M112 208C76 214 62 260 80 288C94 300 124 298 132 284C138 254 134 220 112 208Z',U('fur'))+P2('M68 290C68 274 112 272 114 290Q112 300 91 300Q70 300 68 290Z',U('cream'))+`<path d="M82 294h.1M91 292h.1M100 294h.1" stroke="#f2868f" stroke-width="6" stroke-linecap="round"/>`;
  const front=P2('M118 214C114 244 118 272 117 288H145C147 262 147 236 142 220Z',U('leg'))+P2('M110 290C110 272 149 272 149 290Q148 301 130 301Q112 301 110 290Z',U('cream'))+`<path d="M123 290v8M136 290v8" stroke="#b9856c" stroke-width="2" stroke-linecap="round" opacity=".6"/>`;
@@ -194,7 +194,7 @@ function draw(sp,i,age,st={}){
  const g=clamp(age/16), old=clamp((age-19)/8), bird=sp==='bird', dog=sp==='dog';
  const k=size*(.64+.36*g)*(1-.04*old), hr=(bird?50:64)*(1.14-.14*g), W=bw*(.84+.16*g), H=(bird?58:44)+14*g, L=leg*(.6+.4*g);
  const cy=296-L-H*.8, hy=cy-H*.55-hr*.55+old*10, er=15*(1.25-.25*g-.12*old), id=++UID;
- HEAD={y:300+(hy-300)*k,r:hr*k};
+ HEAD={y:300+(hy-300)*k,r:hr*k};RAW={y:hy,r:hr,ey:hy-3,ex:27};
  const grad=(n,c)=>`<radialGradient id="${n}${id}" cx=".4" cy=".3" r=".8"><stop stop-color="${mix(c,.3)}"/><stop offset=".55" stop-color="${c}"/><stop offset="1" stop-color="${mix(c,-.22)}"/></radialGradient>`;
  const fur=`url(#f${id})`, light=`url(#l${id})`, dark=`url(#d${id})`, line=mix(D,-.38);
  const no='stroke="none"';
@@ -452,34 +452,75 @@ setInterval(async()=>{
 .ovl{position:fixed;inset:0;z-index:98;background:#000e;overflow:auto;padding:28px 20px;display:flex;flex-direction:column;gap:10px}
 #heal{width:100%;margin-top:10px}
 #stage[class*=bg-]::after{content:"";position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;opacity:.6}
-#stage.bg-sunset::after{background:linear-gradient(#5a1d6b,#ff7a2e 75%,#3a1500)}
-#stage.bg-snow::after{background:radial-gradient(2px 2px at 20px 30px,#fff,#0000) 0 0/70px 90px,radial-gradient(3px 3px at 50px 60px,#fff,#0000) 0 0/110px 120px,linear-gradient(#173a63,#6f93b8)}
-#stage.bg-forest::after{background:linear-gradient(#06261a,#1f7a45 80%,#0a2a12)}
+.shead{display:flex;justify-content:space-between;align-items:center}.shead h1{margin:0}.shead b{color:#ffcf66}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tabs .sel{background:#ffcf66;color:#2a1a00}
+.ovl .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ovl .card{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px;margin:0;border:2px solid var(--r);border-radius:18px;background:linear-gradient(#0000 30%,color-mix(in srgb,var(--r) 30%,#0d0b18));box-shadow:0 0 14px color-mix(in srgb,var(--r) 35%,#0000);color:#fff}
+.card.on{outline:3px solid #fff}.card:disabled{opacity:.55}
+.rar{align-self:flex-start;font-size:10px;font-weight:800;text-transform:uppercase;background:var(--r);color:#10081c;border-radius:6px;padding:1px 7px}
+.card .pic{width:100%;height:130px}.card .pic svg{width:100%;height:100%}.card b{font-size:13px}.card em{font-style:normal;font-size:12px;color:#ffcf66}
+.bgp{border-radius:12px}
+.bgp.bg-sunset,#stage.bg-sunset::after{background:radial-gradient(circle at 70% 62%,#ffe9a0 0 9%,#0000 10%),linear-gradient(#5a1d6b,#ff7a2e 75%,#3a1500)}
+.bgp.bg-snow,#stage.bg-snow::after{background:radial-gradient(2px 2px at 20px 30px,#fff,#0000) 0 0/70px 90px,radial-gradient(3px 3px at 50px 60px,#fff,#0000) 0 0/110px 120px,linear-gradient(#173a63,#6f93b8)}
+.bgp.bg-forest,#stage.bg-forest::after{background:repeating-linear-gradient(100deg,#0000 0 26px,#04180e 26px 34px),linear-gradient(#06261a,#1f7a45 80%,#0a2a12)}
+.bgp.bg-beach,#stage.bg-beach::after{background:radial-gradient(circle at 75% 20%,#fff6b0 0 10%,#0000 11%),linear-gradient(#5cc8ff 0 55%,#1783c4 55% 72%,#f2d38a 72%)}
+.bgp.bg-space,#stage.bg-space::after{background:radial-gradient(2px 2px at 15px 20px,#fff,#0000) 0 0/53px 61px,radial-gradient(circle at 25% 28%,#ff8a5c 0 9%,#0000 10%),radial-gradient(circle at 75% 60%,#7b3fd6,#0000 55%),linear-gradient(#05030f,#140a2e)}
+.bgp.bg-neon,#stage.bg-neon::after{background:repeating-linear-gradient(90deg,#0000 0 30px,#ff2fd066 30px 33px),repeating-linear-gradient(#0000 0 22px,#2fe6ff55 22px 24px),linear-gradient(#1a0536,#3b0a5c 70%,#ff2f8f)}
 </style>
 <script>
-const SHOP={cap:['Кепка',80],bow:['Бантик',60],glasses:['Очки',120],crown:['Корона',300],sunset:['Фон «Закат»',100],snow:['Фон «Снег»',150],forest:['Фон «Лес»',200]};
-const wearSvg=(w,{y,r})=>({
- cap:`<path d="M${150-r*.75} ${y-r*.7}Q150 ${y-r*1.55} ${150+r*.75} ${y-r*.7}Z" fill="#e0424a"/><path d="M${150+r*.3} ${y-r*.72}h${r*.85}" stroke="#a8232c" stroke-width="10" stroke-linecap="round"/>`,
- bow:`<path d="M150 ${y+r*1.02}l-26-14v28zM150 ${y+r*1.02}l26-14v28z" fill="#ff5fa2"/><circle cx="150" cy="${y+r*1.02}" r="7" fill="#d93a7f"/>`,
- glasses:`<g fill="#0a0d18" fill-opacity=".45" stroke="#ffd966" stroke-width="4"><circle cx="123" cy="${y-3}" r="22"/><circle cx="177" cy="${y-3}" r="22"/><path d="M145 ${y-3}h10" fill="none"/></g>`,
- crown:`<path d="M112 ${y-r*1.08}l-6-42 24 20 20-32 20 32 24-20-6 42z" fill="#ffd23f" stroke="#b8860b" stroke-width="3"/>`})[w]||'';
+// название, цена, редкость
+const SHOP={cap:['Кепка',80,0],bow:['Бантик',60,0],beanie:['Шапка с помпоном',90,0],scarf:['Шарф',70,0],
+ glasses:['Умные очки',150,1],shades:['Тёмные очки',160,1],party:['Колпак праздника',140,1],cowboy:['Ковбойская шляпа',200,1],
+ santa:['Шапка Санты',260,2],wizard:['Колпак мага',320,2],hearts:['Очки-сердечки',280,2],chain:['Золотая цепь',300,2],
+ crown:['Корона',600,3],halo:['Нимб',700,3],
+ sunset:['Закат',100,0],snow:['Снегопад',150,1],forest:['Лес',150,1],beach:['Пляж',200,1],space:['Космос',400,2],neon:['Неон-сити',600,3]};
+const BG=['sunset','snow','forest','beach','space','neon'];
+const RARE=[['Обычный','#9aa4b8'],['Редкий','#3fa9ff'],['Эпический','#b86bff'],['Легендарный','#ffb520']];
+function wearSvg(w,{y,r,ey,ex}){
+ const top=y-r*.72,O='stroke="#2a1630" stroke-width="3" stroke-linejoin="round"',neck=y+r*.98,L=150-ex,R=150+ex;
+ const items={
+ cap:`<path d="M${150-r*.72} ${top}Q150 ${top-r*.95} ${150+r*.72} ${top}Z" fill="#e0424a" ${O}/><path d="M${150+r*.25} ${top}Q${150+r*1.1} ${top-8} ${150+r*1.25} ${top+6}L${150+r*.3} ${top+8}Z" fill="#a8232c" ${O}/>`,
+ beanie:`<path d="M${150-r*.72} ${top}Q${150-r*.7} ${top-r*.9} 150 ${top-r*.85}Q${150+r*.7} ${top-r*.9} ${150+r*.72} ${top}Z" fill="#2fae8f" ${O}/><rect x="${150-r*.76}" y="${top-8}" width="${r*1.52}" height="16" rx="8" fill="#e8fff6" ${O}/><circle cx="150" cy="${top-r*.9}" r="13" fill="#fff" ${O}/>`,
+ party:`<path d="M${150-r*.34} ${top-4}L150 ${top-r*1.15}L${150+r*.34} ${top-4}Z" fill="#ff5fa2" ${O}/><path d="M${150-r*.2} ${top-r*.45}l${r*.45} ${-r*.12}M${150-r*.3} ${top-r*.18}l${r*.62} ${-r*.16}" stroke="#ffe14d" stroke-width="7"/><circle cx="150" cy="${top-r*1.15}" r="9" fill="#ffe14d" ${O}/>`,
+ cowboy:`<ellipse cx="150" cy="${top}" rx="${r*1.15}" ry="13" fill="#8a5a2e" ${O}/><path d="M${150-r*.55} ${top-3}Q${150-r*.62} ${top-r*.85} ${150-r*.2} ${top-r*.62}Q150 ${top-r*.5} ${150+r*.2} ${top-r*.62}Q${150+r*.62} ${top-r*.85} ${150+r*.55} ${top-3}Z" fill="#a8733c" ${O}/><path d="M${150-r*.56} ${top-14}h${r*1.12}" stroke="#3d2410" stroke-width="8"/>`,
+ santa:`<path d="M${150-r*.7} ${top}Q${150-r*.2} ${top-r*1.25} ${150+r*.95} ${top-r*.35}Q${150+r*.35} ${top-r*.55} ${150+r*.7} ${top}Z" fill="#d8232f" ${O}/><rect x="${150-r*.78}" y="${top-9}" width="${r*1.56}" height="18" rx="9" fill="#fff" ${O}/><circle cx="${150+r*.96}" cy="${top-r*.3}" r="12" fill="#fff" ${O}/>`,
+ wizard:`<path d="M${150-r*.6} ${top}Q${150-r*.1} ${top-r*.8} ${150+r*.18} ${top-r*1.45}Q${150+r*.2} ${top-r*.7} ${150+r*.6} ${top}Z" fill="#4b2fb0" ${O}/><ellipse cx="150" cy="${top}" rx="${r*.95}" ry="11" fill="#35208a" ${O}/><g fill="#ffe14d" font-size="20" text-anchor="middle"><text x="${150-r*.15}" y="${top-r*.25}">★</text><text x="${150+r*.14}" y="${top-r*.7}">✦</text></g>`,
+ crown:`<path d="M${150-r*.55} ${top}l-6 ${-r*.62}l${r*.3} ${r*.26}L150 ${top-r*.82}l${r*.3} ${r*.46}l${r*.3} ${-r*.26}l-6 ${r*.62}Z" fill="#ffd23f" stroke="#b8860b" stroke-width="4" stroke-linejoin="round"/><g fill="#e8356b"><circle cx="150" cy="${top-12}" r="6"/><circle cx="${150-r*.34}" cy="${top-10}" r="4" fill="#3fa9ff"/><circle cx="${150+r*.34}" cy="${top-10}" r="4" fill="#3fdc8c"/></g>`,
+ halo:`<ellipse cx="150" cy="${y-r*1.45}" rx="${r*.68}" ry="${r*.18}" fill="none" stroke="#fff3a8" stroke-width="16" opacity=".35"/><ellipse cx="150" cy="${y-r*1.45}" rx="${r*.68}" ry="${r*.18}" fill="none" stroke="#ffd23f" stroke-width="7"/>`,
+ glasses:`<g fill="#bfe6ff" fill-opacity=".28" stroke="#2a1630" stroke-width="4.5"><circle cx="${L}" cy="${ey}" r="21"/><circle cx="${R}" cy="${ey}" r="21"/><path d="M${L+21} ${ey-3}Q150 ${ey-10} ${R-21} ${ey-3}" fill="none"/></g>`,
+ shades:`<g fill="#111420" stroke="#e9ecf5" stroke-width="2.5"><path d="M${L-25} ${ey-13}h50l-6 24q-19 11-38 0ZM${R-25} ${ey-13}h50l-6 24q-19 11-38 0Z"/><path d="M${L+24} ${ey-9}h${R-L-48}" /></g><path d="M${L-15} ${ey-7}l12 0-10 14Z" fill="#fff" opacity=".35"/>`,
+ hearts:`<g fill="#ff4f86" fill-opacity=".8" stroke="#fff" stroke-width="3">${[L,R].map(x=>`<path d="M${x} ${ey+18}C${x-38} ${ey-6} ${x-20} ${ey-30} ${x} ${ey-11}C${x+20} ${ey-30} ${x+38} ${ey-6} ${x} ${ey+18}Z"/>`).join('')}</g>`,
+ bow:`<path d="M150 ${neck}l-30-16v32zM150 ${neck}l30-16v32z" fill="#ff5fa2" ${O}/><circle cx="150" cy="${neck}" r="9" fill="#d93a7f" ${O}/>`,
+ scarf:`<path d="M${150-r*.6} ${neck-12}Q150 ${neck+14} ${150+r*.6} ${neck-12}l-4 18Q150 ${neck+34} ${150-r*.6+4} ${neck+6}Z" fill="#2f7de0" ${O}/><path d="M${150+r*.2} ${neck+8}l22 ${r*.6}l-20 6l-18-${r*.6}Z" fill="#2f7de0" ${O}/>`,
+ chain:`<path d="M${150-r*.55} ${neck-12}Q150 ${neck+r*.55} ${150+r*.55} ${neck-12}" fill="none" stroke="#ffcf33" stroke-width="10" stroke-linecap="round" stroke-dasharray="3 9"/><circle cx="150" cy="${neck+r*.24}" r="14" fill="#ffd23f" stroke="#a87608" stroke-width="3"/><text x="150" y="${neck+r*.24+6}" text-anchor="middle" font-size="17" font-weight="900" fill="#7a5200">$</text>`};
+ return items[w]||'';
+}
 const basePet=petView;
 petView=function(src,a,st){
  const svg=basePet(src,a,{...st,sick:st.sick||S.sick});
  if(!S.wear)return svg;
- const acc=wearSvg(S.wear,HEAD), tail=/<\/g><\/g><\/g><\/svg>$/;
+ const acc=wearSvg(S.wear,RAW), tail=/<\/g><\/g><\/g><\/svg>$/;
  return tail.test(svg)?svg.replace(tail,m=>acc+m):svg.replace('</svg>',acc+'</svg>');
 };
 function box(id,html){document.getElementById(id)?.remove();const w=document.createElement('div');w.id=id;w.className='ovl';w.innerHTML=html;document.body.append(w);return w}
 async function doOp(op,arg){const d=await api(op,arg);if(d){apply(d);last='';render()}return d}
-function shop(){
- const w=box('shop',`<h1>Магазин</h1><p class="dim">У вас ${S.coins} монет. Цены окончательные, случайных наборов нет.</p>`);
- for(const [id,[n,p]] of Object.entries(SHOP)){
-  const has=S.items.includes(id),on=S.wear===id||S.bg===id,b=document.createElement('button');
-  b.textContent=n+(has?(on?' — надето, снять':' — надеть'):` — ${p} монет`);b.disabled=!has&&S.coins<p;
-  b.onclick=async()=>{b.disabled=true;if(await doOp(has?'wear':'buy',{id}))shop();else b.disabled=false};w.append(b);
+function shop(tab='wear'){
+ const old=document.getElementById('shop'),top=old?.scrollTop||0;
+ const w=box('shop',`<div class="shead"><h1>Магазин</h1><b>${S.coins} монет</b></div><div class="tabs"><button data-t="wear">Одежда</button><button data-t="bg">Фоны</button></div><div class="grid"></div><button class="main">Закрыть</button>`);
+ w.querySelectorAll('.tabs button').forEach(b=>{b.classList.toggle('sel',b.dataset.t===tab);b.onclick=()=>shop(b.dataset.t)});
+ const grid=w.querySelector('.grid');
+ for(const [id,[name,price,rar]] of Object.entries(SHOP)){
+  if(BG.includes(id)!==(tab==='bg'))continue;
+  const has=S.items.includes(id),on=S.wear===id||S.bg===id,[rn,color]=RARE[rar],c=document.createElement('button');
+  c.className='card'+(on?' on':'');c.style.setProperty('--r',color);c.disabled=!has&&S.coins<price;
+  let pic;
+  if(tab==='bg')pic=`<div class="pic bgp bg-${id}"></div>`;
+  else{const keep=S.wear;S.wear=id;pic=`<div class="pic">${petView(null,16,{})}</div>`;S.wear=keep}
+  c.innerHTML=`<span class="rar">${rn}</span>${pic}<b>${name}</b><em>${on?'Надето':has?'Надеть':price+' монет'}</em>`;
+  c.onclick=async()=>{c.disabled=true;if(await doOp(has?'wear':'buy',{id}))shop(tab);else c.disabled=false};
+  grid.append(c);
  }
- const x=document.createElement('button');x.className='main';x.textContent='Закрыть';x.onclick=()=>w.remove();w.append(x);
+ w.scrollTop=top;w.querySelector('.main').onclick=()=>w.remove();
 }
 function farewell(){
  if(document.getElementById('bye'))return;
@@ -494,13 +535,13 @@ render=function(){
  const st=document.getElementById('stage');if(!S||!document.getElementById('coins'))return;
  if(S.dead){farewell();return}
  document.getElementById('bye')?.remove();
- for(const c of ['bg-sunset','bg-snow','bg-forest'])st.classList.toggle(c,c==='bg-'+S.bg);
+ for(const c of BG)st.classList.toggle('bg-'+c,c===S.bg);
  if(S.gen>1)document.getElementById('info').textContent+=`, поколение ${S.gen}`;
  let h=document.getElementById('heal');
  if(S.sick&&!h){h=document.createElement('button');h.id='heal';h.className='main';h.textContent='Вылечить — 60 монет';h.onclick=()=>doOp('heal');document.querySelector('.bars').after(h)}
  else if(!S.sick&&h)h.remove();
  if(!document.getElementById('shopbtn')){
-  const b=document.createElement('button');b.id='shopbtn';b.textContent='Магазин';b.style.cssText='width:100%;margin-top:10px';b.onclick=shop;document.querySelector('.acts').after(b);
+  const b=document.createElement('button');b.id='shopbtn';b.textContent='Магазин';b.style.cssText='width:100%;margin-top:10px';b.onclick=()=>shop();document.querySelector('.acts').after(b);
   const o=document.createElement('button');o.textContent='Постареть на 5 дней';o.onclick=()=>doOp('old');document.querySelector('details').append(o);
  }
 };
