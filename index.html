@@ -451,7 +451,6 @@ setInterval(async()=>{
 <style>
 .ovl{position:fixed;inset:0;z-index:98;background:#000e;overflow:auto;padding:28px 20px;display:flex;flex-direction:column;gap:10px}
 #heal{width:100%;margin-top:10px}
-#stage[class*=bg-]::after{content:"";position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;opacity:.6}
 .shead{display:flex;justify-content:space-between;align-items:center}.shead h1{margin:0}.shead b{color:#ffcf66}
 .tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tabs .sel{background:#ffcf66;color:#2a1a00}
 .ovl .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -460,12 +459,6 @@ setInterval(async()=>{
 .rar{align-self:flex-start;font-size:10px;font-weight:800;text-transform:uppercase;background:var(--r);color:#10081c;border-radius:6px;padding:1px 7px}
 .card .pic{width:100%;height:130px}.card .pic svg{width:100%;height:100%}.card b{font-size:13px}.card em{font-style:normal;font-size:12px;color:#ffcf66}
 .bgp{border-radius:12px}
-.bgp.bg-sunset,#stage.bg-sunset::after{background:radial-gradient(circle at 70% 62%,#ffe9a0 0 9%,#0000 10%),linear-gradient(#5a1d6b,#ff7a2e 75%,#3a1500)}
-.bgp.bg-snow,#stage.bg-snow::after{background:radial-gradient(2px 2px at 20px 30px,#fff,#0000) 0 0/70px 90px,radial-gradient(3px 3px at 50px 60px,#fff,#0000) 0 0/110px 120px,linear-gradient(#173a63,#6f93b8)}
-.bgp.bg-forest,#stage.bg-forest::after{background:repeating-linear-gradient(100deg,#0000 0 26px,#04180e 26px 34px),linear-gradient(#06261a,#1f7a45 80%,#0a2a12)}
-.bgp.bg-beach,#stage.bg-beach::after{background:radial-gradient(circle at 75% 20%,#fff6b0 0 10%,#0000 11%),linear-gradient(#5cc8ff 0 55%,#1783c4 55% 72%,#f2d38a 72%)}
-.bgp.bg-space,#stage.bg-space::after{background:radial-gradient(2px 2px at 15px 20px,#fff,#0000) 0 0/53px 61px,radial-gradient(circle at 25% 28%,#ff8a5c 0 9%,#0000 10%),radial-gradient(circle at 75% 60%,#7b3fd6,#0000 55%),linear-gradient(#05030f,#140a2e)}
-.bgp.bg-neon,#stage.bg-neon::after{background:repeating-linear-gradient(90deg,#0000 0 30px,#ff2fd066 30px 33px),repeating-linear-gradient(#0000 0 22px,#2fe6ff55 22px 24px),linear-gradient(#1a0536,#3b0a5c 70%,#ff2f8f)}
 </style>
 <script>
 // название, цена, редкость
@@ -658,6 +651,86 @@ document.addEventListener('click',e=>{
  if(!MINI[k]||busy||(S.cd[k]||0)>Date.now())return;
  e.stopPropagation();e.preventDefault();miniGame(k);
 },true);
+</script>
+<style>.bars>*{background:#14122ae0}#bgl{position:absolute;inset:0;z-index:0;pointer-events:none}#bgl svg,.bgp svg{width:100%;height:100%;display:block}#shop .grid.one{grid-template-columns:1fr}</style>
+<script>
+// полные сцены: заменяют пейзаж целиком
+const many=(n,f)=>Array.from({length:n},(_,i)=>f(i,(i*97)%360,(i*53)%240)).join('');
+const sky=(id,a,b)=>`<defs><linearGradient id="sk-${id}" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="360" height="390" fill="url(#sk-${id})"/>`;
+const SCENES={
+ sunset:()=>sky('su','#3b1357','#ff8a3a')+`<circle cx="180" cy="235" r="70" fill="#ffd66b"/><path d="M0 270Q90 220 180 268T360 255V390H0Z" fill="#7a2748"/><path d="M0 318Q120 285 240 320T360 305V390H0Z" fill="#3a1230"/>`+many(5,(i,x,y)=>`<path d="M${x} ${40+y/3}q8 -8 16 0q8 -8 16 0" fill="none" stroke="#2a0d28" stroke-width="3"/>`),
+ snow:()=>sky('sn','#0d2248','#7fa8d6')+`<circle cx="290" cy="60" r="28" fill="#fff6d0"/>`+[40,95,300].map(x=>`<path d="M${x} 170l-42 70h22l-34 60h108l-34-60h22z" fill="#1f5c52"/><path d="M${x} 170l-18 30h36z" fill="#fff"/>`).join('')+`<path d="M0 300Q100 270 190 305T360 290V390H0Z" fill="#eef6ff"/>`+many(40,(i,x,y)=>`<circle cx="${x}" cy="${y+20}" r="${1.5+i%3}" fill="#fff"/>`),
+ forest:()=>sky('fo','#0b3b2e','#7bd08a')+many(9,(i)=>`<rect x="${i*44+6}" y="60" width="${14+i%3*6}" height="260" fill="#3d2716"/><circle cx="${i*44+14}" cy="${70+i%3*22}" r="46" fill="${i%2?'#1f7a43':'#155c35'}"/>`)+`<path d="M0 310Q180 270 360 310V390H0Z" fill="#2c8a3f"/>`+[50,300].map(x=>`<rect x="${x-5}" y="340" width="10" height="20" fill="#fff3e0"/><path d="M${x-18} 342q18-28 36 0z" fill="#e0424a"/>`).join(''),
+ beach:()=>sky('be','#4fc3ff','#d9f4ff')+`<circle cx="290" cy="62" r="32" fill="#ffe45c"/><rect y="215" width="360" height="80" fill="#1783c4"/><path d="M0 240q30-10 60 0t60 0t60 0t60 0t60 0t60 0" fill="none" stroke="#bfeaff" stroke-width="4"/><path d="M0 290Q180 265 360 290V390H0Z" fill="#f4d58c"/><path d="M52 320Q70 220 55 150" fill="none" stroke="#8a5a2e" stroke-width="13"/>`+[[-55,-5],[-40,-42],[5,-52],[48,-30],[55,8]].map(([x,y])=>`<path d="M55 150q${x/2-12} ${y-8} ${x} ${y+16}q${-x/2} ${-4} ${-x} ${-y-16}" fill="#249a52"/>`).join(''),
+ space:()=>sky('sp','#03020d','#24104a')+many(60,(i,x,y)=>`<circle cx="${x}" cy="${y*1.3}" r="${i%7?1.1:2.2}" fill="#fff"/>`)+`<circle cx="70" cy="85" r="34" fill="#ff8a5c"/><ellipse cx="70" cy="85" rx="56" ry="11" fill="none" stroke="#ffd9a0" stroke-width="5" transform="rotate(-18 70 85)"/><circle cx="310" cy="190" r="20" fill="#6fd0ff"/><ellipse cx="180" cy="430" rx="290" ry="130" fill="#8f8aa8"/><g fill="#6f6a8a"><ellipse cx="80" cy="345" rx="26" ry="9"/><ellipse cx="290" cy="360" rx="36" ry="11"/></g>`,
+ neon:()=>sky('ne','#0d0221','#7a1070')+`<circle cx="180" cy="190" r="74" fill="#ff4fa0"/>`+many(8,i=>`<rect x="${i*46-4}" y="${150+(i*37)%90}" width="42" height="200" fill="#12062b" stroke="${i%2?'#2fe6ff':'#ff2fd0'}" stroke-width="2"/><path d="M${i*46+6} ${170+(i*37)%90}v70m14-70v70" stroke="#ffd23f" stroke-width="5" stroke-dasharray="6 10"/>`)+`<rect y="300" width="360" height="90" fill="#0a0318"/>`+many(9,i=>`<path d="M180 300L${i*90-180} 390" stroke="#2fe6ff" stroke-width="1.5"/>`)+`<path d="M0 320h360M0 345h360M0 378h360" stroke="#ff2fd0" stroke-width="1.5"/>`
+};
+const scene=id=>`<svg viewBox="0 0 360 390" preserveAspectRatio="xMidYMax slice">${SCENES[id]()}</svg>`;
+const drawScene=render;
+render=function(){
+ drawScene();
+ const st=document.getElementById('stage');if(!st||!S)return;
+ let l=document.getElementById('bgl');
+ if(!S.bg){l?.remove();return}
+ if(!l){l=document.createElement('div');l.id='bgl';st.querySelector('svg').after(l);const p=document.getElementById('pet');if(p&&getComputedStyle(p).position==='static')p.style.position='relative';if(p)p.style.zIndex=1}
+ if(l.dataset.bg!==S.bg){l.dataset.bg=S.bg;l.innerHTML=scene(S.bg)}
+};
+// кейсы за Telegram Stars
+const stars=async b=>{const r=await fetch('https://lwyzgjrersayqfyhubdb.supabase.co/functions/v1/stars',{method:'POST',headers:{'content-type':'text/plain'},body:JSON.stringify({init:tg?.initData,...b})});const j=await r.json();if(!r.ok)throw new Error(j.error);return j};
+const picture=id=>{if(BG.includes(id))return `<div class="pic bgp">${scene(id)}</div>`;const keep=S.wear;S.wear=id;const v=`<div class="pic">${petView(null,16,{})}</div>`;S.wear=keep;return v};
+async function waitPrize(nonce){
+ const w=box('prize','<h1>Открываем кейс…</h1>');
+ for(let i=0;i<12;i++){
+  const res=(await stars({op:'result',nonce}).catch(()=>({}))).result;
+  if(res){const [name,,rar]=SHOP[res.item],[rn,color]=RARE[rar];const d=await api('state');if(d){apply(d);render()}
+   w.innerHTML=`<h1 style="text-align:center;color:${color}">${rn}!</h1><div style="border:3px solid ${color};border-radius:20px;box-shadow:0 0 40px ${color};padding:10px;height:280px;display:flex">${picture(res.item).replace('class="pic','style="flex:1" class="pic')}</div><h1 style="text-align:center">${name}</h1><p class="dim" style="text-align:center">${res.dup?`Такая вещь уже есть, вы получили ${res.coins} монет.`:'Добавлено в ваши вещи.'}</p><button class="main">Забрать</button>`;
+   w.querySelector('button').onclick=()=>{w.remove();shop('case')};return}
+  await new Promise(r=>setTimeout(r,1500));
+ }
+ w.innerHTML='<h1>Платёж прошёл</h1><p class="dim">Вещь появится в магазине чуть позже. Если не появится, напишите боту /paysupport.</p><button class="main">Понятно</button>';w.querySelector('button').onclick=()=>w.remove();
+}
+const baseShop=shop;
+shop=function(tab='wear'){
+ baseShop(tab);const w=document.getElementById('shop');
+ const tabs=w.querySelector('.tabs'),b=document.createElement('button');tabs.style.gridTemplateColumns='1fr 1fr 1fr';b.textContent='Кейсы';b.classList.toggle('sel',tab==='case');b.onclick=()=>shop('case');tabs.append(b);
+ if(tab==='bg')w.querySelectorAll('.bgp').forEach(p=>{const id=p.className.match(/bg-(\w+)/)[1];p.innerHTML=scene(id)});
+ if(tab!=='case')return;
+ const g=w.querySelector('.grid');g.classList.add('one');
+ g.innerHTML=`<div style="text-align:center;font-size:90px">🎁</div><p class="dim">Одна случайная вещь или фон.</p>${[60,28,10,2].map((c,i)=>`<div style="display:flex;justify-content:space-between;color:${RARE[i][1]};font-weight:800"><span>${RARE[i][0]}</span><span>${c}%</span></div>`).join('')}<p class="dim">Если выпала вещь, которая уже есть, вместо неё даём монеты: 50, 100, 200 или 400 по редкости.</p>`;
+ const buy=document.createElement('button');buy.className='main';buy.textContent='Открыть за 15 ⭐';g.append(buy);
+ const info=document.createElement('p');info.className='dim';g.append(info);
+ buy.onclick=async()=>{
+  if(!tg?.openInvoice){info.textContent='Оплата работает только в Telegram';return}
+  buy.disabled=true;info.textContent='';
+  try{const {link,nonce}=await stars({op:'invoice'});tg.openInvoice(link,status=>{buy.disabled=false;if(status==='paid'){w.remove();waitPrize(nonce)}})}
+  catch(e){buy.disabled=false;info.textContent=e.message}
+ };
+};
+</script>
+<style>#talk .log{flex:1;overflow:auto;display:flex;flex-direction:column;gap:8px;min-height:120px}#talk .m{max-width:85%;padding:10px 14px;border-radius:16px;background:#26234a;align-self:flex-start;white-space:pre-wrap;overflow-wrap:anywhere}#talk .m.me{align-self:flex-end;background:#ffcf66;color:#2a1a00}#talk .face{height:150px;flex:none}#talk .face svg{width:100%;height:100%}</style>
+<script>
+const chat=[];
+function talkBox(){
+ const w=box('talk',`<h1></h1><div class="face">${petView(null,age(),{})}</div><div class="log"></div><input maxlength="300" placeholder="Напишите питомцу"><button class="main">Отправить</button><button>Закрыть</button><p class="dim" style="font-size:12px;margin:0">Отвечает ИИ, он может ошибаться. Не пишите личные данные: Google может использовать сообщения для улучшения своих сервисов.</p>`);
+ w.querySelector('h1').textContent=S.name;
+ const log=w.querySelector('.log'),input=w.querySelector('input'),[send,close]=w.querySelectorAll('button');
+ const add=(text,me)=>{const d=document.createElement('div');d.className='m'+(me?' me':'');d.textContent=text;log.append(d);log.scrollTop=log.scrollHeight;return d};
+ chat.forEach(m=>add(m.text,m.me));
+ const go=async()=>{
+  const text=input.value.trim();if(!text||send.disabled)return;
+  send.disabled=true;input.value='';add(text,true);const wait=add('…');
+  try{
+   const history=[...chat,{me:true,text}].slice(-8),breed=B[S.sp][S.i][0];
+   const r=await fetch('https://lwyzgjrersayqfyhubdb.supabase.co/functions/v1/talk',{method:'POST',headers:{'content-type':'text/plain'},body:JSON.stringify({init:tg?.initData,breed,history})});
+   const j=await r.json();if(!r.ok)throw new Error(j.error);
+   wait.textContent=j.text;chat.push({me:true,text},{text:j.text});
+  }catch(e){wait.textContent=e.message;input.value=text}
+  send.disabled=false;log.scrollTop=log.scrollHeight;
+ };
+ send.onclick=go;input.onkeydown=e=>{if(e.key==='Enter')go()};close.onclick=()=>w.remove();
+}
+const talkBtn=document.createElement('button');talkBtn.textContent='Поговорить с питомцем';talkBtn.style.cssText='width:100%;margin-top:10px';talkBtn.onclick=talkBox;
+setInterval(()=>{const s=document.getElementById('shopbtn');if(s&&S&&!S.dead&&s.previousElementSibling!==talkBtn)s.before(talkBtn);talkBtn.hidden=!S||S.dead},500);
 </script>
 </body>
 </html>
